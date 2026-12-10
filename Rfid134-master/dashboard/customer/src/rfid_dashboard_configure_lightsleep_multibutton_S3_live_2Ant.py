@@ -6,13 +6,13 @@ PROPRIETARY SOFTWARE
 Copyright (c) 2025 Establishment Labs
 Developed by Little Endian Engineering
 
-Version: 6.2.1 Customer - Final deliverable for RFID Reader 2026
+Version: 6.3.0 Customer - RFID Reader 2026 (adds chart tag selection)
 Delivered firmware: 1.5 (July 2026), Git branch main_2Ant
 Firmware source commit: dbf098dbd869d88fe63274aad421fdba6d7ed18a
 Customer hardware: PCB v2 and PCB v3
 Release source: dashboard/customer/src/rfid_dashboard_configure_lightsleep_multibutton_S3_live_2Ant.py
 This USB dashboard targets the firmware above; mobile-oriented local firmware is a separate track.
-Date: November 2026
+Date: December 2026
 
 DESCRIPTION:
 Streamlit-based dashboard for Implant RFID Reader ESP32-S3 device with multi-button support and RGB LED status indicators.
@@ -29,7 +29,7 @@ FEATURES:
 - RGB LED status indicators for visual feedback
 - Configurable long press timer for dashboard mode activation (1-30 seconds)
 - Date range filtering with timezone support
-- Interactive data visualization with Plotly
+- Interactive data visualization with Plotly, with per-tag show/hide checkboxes
 - CSV export functionality
 - ESP32-S3 configuration management
 - Advanced firmware configuration for low-SoC idle, USB recovery access, battery calibration, Dashboard Mode service access, verbose logging, and LED heartbeat timing
@@ -43,11 +43,12 @@ FEATURES:
 - Idle mode status, reason, and low-SoC USB recovery visibility
 
 CUSTOMER REQUIREMENTS:
-- 64-bit Windows with an available USB COM port
+- Windows x64, macOS 15+ (Apple Silicon or Intel) or Linux x64, with a USB serial port
 - Delivered ESP32-S3 firmware dbf098d on PCB v2/v3
 
 USAGE:
-Open RFIDDashboard.exe. Python and dashboard dependencies are bundled.
+Open RFIDDashboard.exe (Windows), RFIDDashboard.app (Mac) or RFIDDashboard (Linux).
+Python and dashboard dependencies are bundled.
 
 CONTACT:
 Establishment Labs lyu@establishmentlabs.com
@@ -57,7 +58,14 @@ CONFIDENTIAL - PROPRIETARY SOFTWARE
 """
 
 from pathlib import Path
-from customer_protocol import manual_read_finished, empty_history_response
+from customer_protocol import (
+    VERSION as CUSTOMER_DASHBOARD_VERSION,
+    manual_read_finished,
+    empty_history_response,
+    chart_tag_list,
+    tags_without_temperature,
+    visible_chart_tags,
+)
 
 import streamlit as st
 import pandas as pd
@@ -1207,6 +1215,52 @@ def clear_display_state():
     st.session_state['new_query'] = False
     clear_read_now_latest_state()
 
+def _chart_tag_key(tag):
+    return f"chart_tag_show_{tag}"
+
+
+def _on_chart_tag_toggle(tag):
+    """Remember an unchecked tag so it stays hidden across reruns and Live View updates."""
+    hidden = st.session_state.setdefault('chart_hidden_tags', set())
+    if st.session_state.get(_chart_tag_key(tag), True):
+        hidden.discard(tag)
+    else:
+        hidden.add(tag)
+
+
+def _set_all_chart_tags(tags, show):
+    hidden = st.session_state.setdefault('chart_hidden_tags', set())
+    for tag in tags:
+        st.session_state[_chart_tag_key(tag)] = show
+        if show:
+            hidden.discard(tag)
+        else:
+            hidden.add(tag)
+
+
+def render_chart_tag_selector(tags, no_temperature_tags=()):
+    """One checkbox per tag to show or hide it in the temperature chart."""
+    if not tags:
+        return
+    hidden = st.session_state.setdefault('chart_hidden_tags', set())
+    no_temperature_tags = set(no_temperature_tags or ())
+    st.markdown("**Tags to display in the chart**")
+    st.caption("Uncheck a tag to hide it from the chart. The table and CSV keep all records.")
+    all_col, none_col, _ = st.columns([0.12, 0.12, 0.76])
+    with all_col:
+        st.button("All", key="chart_tags_all", on_click=_set_all_chart_tags, args=(tuple(tags), True))
+    with none_col:
+        st.button("None", key="chart_tags_none", on_click=_set_all_chart_tags, args=(tuple(tags), False))
+    columns = st.columns(min(4, len(tags)))
+    for index, tag in enumerate(tags):
+        key = _chart_tag_key(tag)
+        # Keep each checkbox in step with the remembered choice; new tags start checked.
+        st.session_state[key] = tag not in hidden
+        label = f"{tag} (no temperature data)" if tag in no_temperature_tags else tag
+        with columns[index % len(columns)]:
+            st.checkbox(label, key=key, on_change=_on_chart_tag_toggle, args=(tag,))
+
+
 def render_latest_read_now_panel():
     """Render the highlighted latest manual Read Now result."""
     status = st.session_state.get('read_now_latest_status', "")
@@ -1692,7 +1746,7 @@ def poll_device_status_if_due():
 
 # Header with logo
 st.image(str(Path(__file__).resolve().parent / 'EB_logo.png'), width=200)
-st.caption('Customer Dashboard 6.2.0')
+st.caption(f'Customer Dashboard {CUSTOMER_DASHBOARD_VERSION}')
 st.title("Implant RFID Reader Multi-Button Dashboard")
 st.markdown("Connect to your ESP32 RFID reader with multi-button support and retrieve readings by date range")
 
@@ -2457,14 +2511,24 @@ with tabs[0]:
                     df_clean = df_chart.dropna(subset=['Temperature_C'])
                     
                     if na_count > 0:
-                        st.info(f"{na_count} reading(s) have no temperature data (N/A) and are excluded from the chart but shown in the table below.")
-                    
+                        st.info(f"{na_count} reading(s) have no temperature data (N/A) and are excluded from the chart but shown in the table above.")
+
                     if len(df_clean) != len(df_chart) and na_count == 0:
                         # Only show warning if there are invalid numeric values (not just N/A)
                         invalid_count = len(df_chart) - len(df_clean) - na_count
                         if invalid_count > 0:
                             st.warning(f"Filtered out {invalid_count} row(s) with invalid temperature data")
-                    
+
+                    # Tag checkboxes choose which tags the chart shows. The table and CSV keep every record.
+                    chart_tags = chart_tag_list(df_chart['Tag'])
+                    render_chart_tag_selector(
+                        chart_tags,
+                        tags_without_temperature(df_chart['Tag'], df_chart['Temperature_C'])
+                    )
+                    shown_tags = visible_chart_tags(chart_tags, st.session_state.get('chart_hidden_tags'))
+                    some_tags_hidden = len(shown_tags) < len(chart_tags)
+                    df_clean = df_clean[df_clean['Tag'].astype(str).isin(shown_tags)]
+
                     if not df_clean.empty:
                         fig = px.line(
                             df_clean,
@@ -2508,8 +2572,13 @@ with tabs[0]:
                         
                         st.plotly_chart(fig, use_container_width=True)
                     else:
-                        # All readings have N/A temperature
-                        st.warning("No temperature data available for charting (all readings show N/A)")
+                        if chart_tags and not shown_tags:
+                            st.info("No tags selected. Check at least one tag above to show it in the chart.")
+                        elif some_tags_hidden:
+                            st.warning("The selected tags have no temperature data to chart (their readings show N/A).")
+                        else:
+                            # All readings have N/A temperature
+                            st.warning("No temperature data available for charting (all readings show N/A)")
                         fig = px.line(title=f"Temperature vs Timestamp by Antenna and Tag ({timezone_display})")
                         fig.update_layout(xaxis_title="Timestamp", yaxis_title="Temperature (°C)")
                         st.plotly_chart(fig, use_container_width=True)
@@ -3034,7 +3103,7 @@ with tabs[2]:
     with st.expander("Connection", expanded=False):
         st.markdown("""
         1. Connect the device over USB.
-        2. Select the serial port in the sidebar. On macOS, use the `/dev/cu.*` entry. Windows uses `COM` ports.
+        2. Select the serial port in the sidebar. On macOS, use the `/dev/cu.*` entry. Windows uses `COM` ports. Linux uses `/dev/ttyUSB*` or `/dev/ttyACM*`; your user may need serial-port permission (for example the `dialout` group).
         3. Keep the baud rate at **115200** unless you are intentionally testing another rate.
         4. Click **Connect**.
         5. Use **Test Connection** in Quick Commands if you want to confirm the ESP32 is responsive after connecting.
@@ -3067,7 +3136,8 @@ with tabs[2]:
         - The table and graph display timestamps in the selected timezone.
 
         **Display controls**
-        - **Read Now** commands one immediate RFID read, appends any stored antenna results to the displayed graph/table, and highlights the latest ANT1 and ANT2 results in separate cards.
+        - **Read Now** commands one immediate RFID read, appends any stored antenna results to the displayed graph/table, and highlights the latest ANT1 and ANT2 results in separate cards. A read normally finishes within a few seconds per antenna; if the reader retries, it can take up to about a minute.
+        - **Tags to display in the chart**: check or uncheck each tag to show or hide it in the chart. **All** and **None** select every tag at once. Your choice stays while Live View updates; newly seen tags start checked. The table and CSV always keep all records.
         - **Download CSV** exports the currently displayed table.
         - **Clear Display** clears only the dashboard table and graph. It does not delete readings stored on the device.
         - **Clear Storage** permanently deletes stored readings from the device after password confirmation.
@@ -3115,7 +3185,6 @@ with tabs[2]:
         - The sidebar **Selected Port Details** helps confirm the adapter, VID/PID, and serial number.
 
         **Live View**
-        - Expected terminal signs of a healthy cycle: `live_readnow_start`, `live_readnow_merge`, and `live_range_skipped`.
         - If no graph point appears but `readnow` completes, check whether the read output contains `[RFID_RESULT] stored=true`.
         - If no tag is present, Live View keeps the existing graph unchanged.
 
@@ -3125,10 +3194,14 @@ with tabs[2]:
         """)
 
     with st.expander("Software", expanded=False):
-        st.markdown("""
-        **Windows dashboard**
-        Open **RFIDDashboard.exe**. The dashboard opens automatically in your default browser.
+        st.markdown(f"""
+        **Opening the dashboard**
+        - **Windows:** open **RFIDDashboard.exe**.
+        - **Mac (macOS 15 or later):** open **RFIDDashboard.app**. Use the Apple Silicon or Intel build that matches your Mac.
+        - **Linux x64:** open the **RFIDDashboard** application (Ubuntu 22.04 / glibc 2.35 or later, with a desktop session).
+
+        The dashboard opens automatically in your default browser. Python does not need to be installed.
         Keep the small dashboard control window open while using the reader. Use **Close Dashboard** to exit.
 
-        Customer Dashboard version: **6.2.0**. Compatible firmware baseline: **dbf098d** on the delivered PCBs v2/v3.
+        Customer Dashboard version: **{CUSTOMER_DASHBOARD_VERSION}**. Compatible firmware: **1.5** (commit **dbf098d**) on the delivered PCBs v2/v3. No firmware update is needed.
         """)

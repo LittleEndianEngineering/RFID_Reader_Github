@@ -12,7 +12,8 @@ from unittest import mock
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / 'src'))
 sys.path.insert(0, str(HERE / 'packaging'))
-from customer_protocol import manual_read_finished, empty_history_response
+from customer_protocol import (manual_read_finished, empty_history_response, chart_tag_list,
+                               tags_without_temperature, visible_chart_tags)
 import launcher
 import pandas as pd
 
@@ -226,6 +227,61 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(command[-3:], ['--serve', '--port', '12345'])
         self.assertTrue((launcher.resource_directory() / 'rfid_dashboard_configure_lightsleep_multibutton_S3_live_2Ant.py').is_file())
         self.assertTrue((launcher.resource_directory() / 'EB_logo.png').is_file())
+
+
+TAG_SELECTOR_FUNCTIONS = ('_chart_tag_key', '_on_chart_tag_toggle', '_set_all_chart_tags', 'render_chart_tag_selector')
+
+
+def tag_selector_app_script():
+    """A tiny Streamlit app that runs the dashboard's real tag-selector functions."""
+    nodes = [n for n in TREE.body if isinstance(n, ast.FunctionDef) and n.name in TAG_SELECTOR_FUNCTIONS]
+    functions = '\n\n'.join(ast.get_source_segment(SOURCE, n) for n in nodes)
+    return ('import streamlit as st\n' + functions + '\n'
+            'tags = st.session_state.get("test_tags", ["111", "222", "333"])\n'
+            'render_chart_tag_selector(tags, {"333"})\n')
+
+
+class ChartTagSelectionTests(unittest.TestCase):
+    def test_tag_list_is_sorted_text_without_duplicates_or_blanks(self):
+        self.assertEqual(chart_tag_list([222, '111', '222', ' ', 111]), ['111', '222'])
+
+    def test_tags_with_only_na_temperature_are_detected(self):
+        tags = ['111', '111', '222', '333']
+        temps = [float('nan'), 25.1, 'N/A', None]
+        self.assertEqual(tags_without_temperature(tags, temps), {'222', '333'})
+
+    def test_hidden_tags_are_removed_and_new_tags_start_visible(self):
+        self.assertEqual(visible_chart_tags(['111', '222', '444'], {'222'}), ['111', '444'])
+        self.assertEqual(visible_chart_tags(['111'], None), ['111'])
+
+    def test_chart_filters_rows_by_visible_tags_but_table_and_csv_use_full_data(self):
+        self.assertIn("df_clean = df_clean[df_clean['Tag'].astype(str).isin(shown_tags)]", SOURCE)
+        self.assertIn("csv = st.session_state['last_df'].to_csv(index=False)", SOURCE)
+        self.assertIn("st.dataframe(df_display, use_container_width=True)", SOURCE)
+
+    def test_checkbox_choices_persist_and_all_none_buttons_work(self):
+        from streamlit.testing.v1 import AppTest
+        at = AppTest.from_string(tag_selector_app_script()).run()
+        self.assertFalse(at.exception)
+        labels = [box.label for box in at.checkbox]
+        self.assertEqual(labels, ['111', '222', '333 (no temperature data)'])
+        self.assertTrue(all(box.value for box in at.checkbox))
+
+        at.checkbox(key='chart_tag_show_222').uncheck().run()
+        self.assertEqual(at.session_state['chart_hidden_tags'], {'222'})
+        at.run()  # a later rerun (for example a Live View update) keeps the choice
+        self.assertFalse(at.checkbox(key='chart_tag_show_222').value)
+
+        at.session_state['test_tags'] = ['111', '222', '333', '444']
+        at.run()  # a newly seen tag starts checked; earlier choices stay
+        self.assertTrue(at.checkbox(key='chart_tag_show_444').value)
+        self.assertFalse(at.checkbox(key='chart_tag_show_222').value)
+
+        at.button(key='chart_tags_none').click().run()
+        self.assertTrue(all(not box.value for box in at.checkbox))
+        at.button(key='chart_tags_all').click().run()
+        self.assertTrue(all(box.value for box in at.checkbox))
+        self.assertEqual(at.session_state['chart_hidden_tags'], set())
 
 
 if __name__ == '__main__':

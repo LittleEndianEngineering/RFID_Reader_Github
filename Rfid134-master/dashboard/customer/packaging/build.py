@@ -1,4 +1,4 @@
-"""Build RFID Reader 2026 dashboard 6.2.1 for delivered firmware 1.5/dbf098d."""
+"""Build the RFID Reader 2026 customer dashboard (version from customer_protocol.VERSION) for delivered firmware 1.5/dbf098d."""
 import argparse
 import hashlib
 import importlib.metadata
