@@ -6,7 +6,7 @@ PROPRIETARY SOFTWARE
 Copyright (c) 2025 Establishment Labs
 Developed by Little Endian Engineering
 
-Version: 6.3.0 Customer - RFID Reader 2026 (adds chart antenna/tag selection)
+Version: 6.3.1 Customer - RFID Reader 2026 (chart antenna/tag selection)
 Delivered firmware: 1.5 (July 2026), Git branch main_2Ant
 Firmware source commit: dbf098dbd869d88fe63274aad421fdba6d7ed18a
 Customer hardware: PCB v2 and PCB v3
@@ -1250,19 +1250,17 @@ def render_chart_checkbox_selector(kind, title, items, notes=None, all_none_butt
     notes = notes or {}
     st.markdown(f"**{title}**")
     if all_none_buttons:
-        all_col, none_col, _ = st.columns([0.12, 0.12, 0.76])
-        with all_col:
+        # All / None side by side at the top of the list.
+        with st.container(horizontal=True, gap="small"):
             st.button("All", key=f"chart_{kind}s_all", on_click=_set_all_chart_items, args=(kind, tuple(items), True))
-        with none_col:
             st.button("None", key=f"chart_{kind}s_none", on_click=_set_all_chart_items, args=(kind, tuple(items), False))
-    columns = st.columns(min(4, len(items)) if all_none_buttons else 4)
-    for index, item in enumerate(items):
+    # One checkbox per line, aligned to the left.
+    for item in items:
         key = _chart_item_key(kind, item)
         # Keep each checkbox in step with the remembered choice; new items start checked.
         st.session_state[key] = item not in hidden
         label = f"{item} ({notes[item]})" if item in notes else item
-        with columns[index % len(columns)]:
-            st.checkbox(label, key=key, on_change=_on_chart_item_toggle, args=(kind, item))
+        st.checkbox(label, key=key, on_change=_on_chart_item_toggle, args=(kind, item))
 
 
 def render_chart_filters(antennas, tags, no_temperature_tags=()):
