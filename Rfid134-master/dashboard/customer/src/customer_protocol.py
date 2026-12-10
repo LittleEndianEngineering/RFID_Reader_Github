@@ -1,7 +1,7 @@
 """Pure helpers for the delivered dbf098d USB serial protocol and chart display."""
 import re
 
-VERSION = "6.3.0"
+VERSION = "6.3.1"
 FIRMWARE_VERSION = "1.5"
 FIRMWARE_BRANCH = "main_2Ant"
 DASHBOARD_FILENAME = "rfid_dashboard_configure_lightsleep_multibutton_S3_live_2Ant.py"

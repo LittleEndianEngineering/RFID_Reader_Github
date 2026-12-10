@@ -1,6 +1,16 @@
 # Customer dashboard release notes
 
-## 6.3.0 — Chart antenna and tag selection (in development, not yet released)
+## 6.3.1 — Chart selection layout (delivery v6.1)
+
+Target: unchanged delivered firmware **1.5 / `main_2Ant` /
+`dbf098dbd869d88fe63274aad421fdba6d7ed18a`**, PCB v2/v3. No firmware update needed.
+
+- Chart antenna and tag checkboxes are listed one per line, aligned to the left.
+- **All** and **None** sit side by side at the top of the tag list.
+
+Everything else is as in 6.3.0 below.
+
+## 6.3.0 — Chart antenna and tag selection (built for review, not delivered)
 
 Target: unchanged delivered firmware **1.5 / `main_2Ant` /
 `dbf098dbd869d88fe63274aad421fdba6d7ed18a`**, PCB v2/v3. No firmware update needed.
