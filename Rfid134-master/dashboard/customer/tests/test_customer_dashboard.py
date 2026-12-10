@@ -229,7 +229,8 @@ class LauncherTests(unittest.TestCase):
         self.assertTrue((launcher.resource_directory() / 'EB_logo.png').is_file())
 
 
-TAG_SELECTOR_FUNCTIONS = ('_chart_tag_key', '_on_chart_tag_toggle', '_set_all_chart_tags', 'render_chart_tag_selector')
+TAG_SELECTOR_FUNCTIONS = ('_chart_item_key', '_on_chart_item_toggle', '_set_all_chart_items',
+                          'render_chart_checkbox_selector', 'render_chart_filters')
 
 
 def tag_selector_app_script():
@@ -238,7 +239,7 @@ def tag_selector_app_script():
     functions = '\n\n'.join(ast.get_source_segment(SOURCE, n) for n in nodes)
     return ('import streamlit as st\n' + functions + '\n'
             'tags = st.session_state.get("test_tags", ["111", "222", "333"])\n'
-            'render_chart_tag_selector(tags, {"333"})\n')
+            'render_chart_filters(["ANT1", "ANT2"], tags, {"333"})\n')
 
 
 class ChartTagSelectionTests(unittest.TestCase):
@@ -255,7 +256,8 @@ class ChartTagSelectionTests(unittest.TestCase):
         self.assertEqual(visible_chart_tags(['111'], None), ['111'])
 
     def test_chart_filters_rows_by_visible_tags_but_table_and_csv_use_full_data(self):
-        self.assertIn("df_clean = df_clean[df_clean['Tag'].astype(str).isin(shown_tags)]", SOURCE)
+        self.assertIn("df_clean['Tag'].astype(str).isin(shown_tags) &", SOURCE)
+        self.assertIn("df_clean['Antenna'].astype(str).isin(shown_antennas)", SOURCE)
         self.assertIn("csv = st.session_state['last_df'].to_csv(index=False)", SOURCE)
         self.assertIn("st.dataframe(df_display, use_container_width=True)", SOURCE)
 
@@ -264,7 +266,7 @@ class ChartTagSelectionTests(unittest.TestCase):
         at = AppTest.from_string(tag_selector_app_script()).run()
         self.assertFalse(at.exception)
         labels = [box.label for box in at.checkbox]
-        self.assertEqual(labels, ['111', '222', '333 (no temperature data)'])
+        self.assertEqual(labels, ['ANT1', 'ANT2', '111', '222', '333 (no temperature data)'])
         self.assertTrue(all(box.value for box in at.checkbox))
 
         at.checkbox(key='chart_tag_show_222').uncheck().run()
@@ -277,11 +279,25 @@ class ChartTagSelectionTests(unittest.TestCase):
         self.assertTrue(at.checkbox(key='chart_tag_show_444').value)
         self.assertFalse(at.checkbox(key='chart_tag_show_222').value)
 
+        tag_boxes = lambda: [box for box in at.checkbox if box.key.startswith('chart_tag_show_')]
         at.button(key='chart_tags_none').click().run()
-        self.assertTrue(all(not box.value for box in at.checkbox))
+        self.assertTrue(all(not box.value for box in tag_boxes()))
         at.button(key='chart_tags_all').click().run()
-        self.assertTrue(all(box.value for box in at.checkbox))
+        self.assertTrue(all(box.value for box in tag_boxes()))
         self.assertEqual(at.session_state['chart_hidden_tags'], set())
+
+    def test_antenna_checkboxes_persist_and_are_independent_of_tags(self):
+        from streamlit.testing.v1 import AppTest
+        at = AppTest.from_string(tag_selector_app_script()).run()
+        at.checkbox(key='chart_antenna_show_ANT2').uncheck().run()
+        self.assertEqual(at.session_state['chart_hidden_antennas'], {'ANT2'})
+        at.run()
+        self.assertFalse(at.checkbox(key='chart_antenna_show_ANT2').value)
+        self.assertTrue(at.checkbox(key='chart_antenna_show_ANT1').value)
+        at.button(key='chart_tags_none').click().run()  # tag buttons leave antennas alone
+        self.assertFalse(at.checkbox(key='chart_antenna_show_ANT2').value)
+        self.assertTrue(at.checkbox(key='chart_antenna_show_ANT1').value)
+        self.assertEqual([b.key for b in at.button], ['chart_tags_all', 'chart_tags_none'])
 
 
 if __name__ == '__main__':

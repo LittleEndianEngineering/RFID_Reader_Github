@@ -1,14 +1,15 @@
 # Customer dashboard release notes
 
-## 6.3.0 — Chart tag selection (in development, not yet released)
+## 6.3.0 — Chart antenna and tag selection (in development, not yet released)
 
 Target: unchanged delivered firmware **1.5 / `main_2Ant` /
 `dbf098dbd869d88fe63274aad421fdba6d7ed18a`**, PCB v2/v3. No firmware update needed.
 
-- Add a **Tags to display in the chart** checkbox list with **All** / **None**. Choices
+- Add **Antennas to display in the chart** (ANT1/ANT2) checkboxes and a **Tags to display
+  in the chart** checkbox list with **All** / **None**. Choices
   persist across reruns and Live View updates; new tags start checked; tags with no
   temperature are labelled. The table and CSV keep all records. The temperature axis
-  fits the visible tags.
+  fits the visible antennas and tags.
 - User Guide: correct the version (was shown as 6.2.0), cover Mac and Linux apps and
   Linux serial ports, note that a retried read can take up to about a minute, and
   remove developer-only log names from Troubleshooting.

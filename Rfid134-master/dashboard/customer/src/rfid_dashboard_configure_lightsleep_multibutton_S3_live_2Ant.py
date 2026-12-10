@@ -6,7 +6,7 @@ PROPRIETARY SOFTWARE
 Copyright (c) 2025 Establishment Labs
 Developed by Little Endian Engineering
 
-Version: 6.3.0 Customer - RFID Reader 2026 (adds chart tag selection)
+Version: 6.3.0 Customer - RFID Reader 2026 (adds chart antenna/tag selection)
 Delivered firmware: 1.5 (July 2026), Git branch main_2Ant
 Firmware source commit: dbf098dbd869d88fe63274aad421fdba6d7ed18a
 Customer hardware: PCB v2 and PCB v3
@@ -29,7 +29,7 @@ FEATURES:
 - RGB LED status indicators for visual feedback
 - Configurable long press timer for dashboard mode activation (1-30 seconds)
 - Date range filtering with timezone support
-- Interactive data visualization with Plotly, with per-tag show/hide checkboxes
+- Interactive data visualization with Plotly, with per-antenna and per-tag show/hide checkboxes
 - CSV export functionality
 - ESP32-S3 configuration management
 - Advanced firmware configuration for low-SoC idle, USB recovery access, battery calibration, Dashboard Mode service access, verbose logging, and LED heartbeat timing
@@ -1215,50 +1215,66 @@ def clear_display_state():
     st.session_state['new_query'] = False
     clear_read_now_latest_state()
 
-def _chart_tag_key(tag):
-    return f"chart_tag_show_{tag}"
+def _chart_item_key(kind, item):
+    return f"chart_{kind}_show_{item}"
 
 
-def _on_chart_tag_toggle(tag):
-    """Remember an unchecked tag so it stays hidden across reruns and Live View updates."""
-    hidden = st.session_state.setdefault('chart_hidden_tags', set())
-    if st.session_state.get(_chart_tag_key(tag), True):
-        hidden.discard(tag)
+def _on_chart_item_toggle(kind, item):
+    """Remember an unchecked tag/antenna so it stays hidden across reruns and Live View updates."""
+    hidden = st.session_state.setdefault(f'chart_hidden_{kind}s', set())
+    if st.session_state.get(_chart_item_key(kind, item), True):
+        hidden.discard(item)
     else:
-        hidden.add(tag)
+        hidden.add(item)
 
 
-def _set_all_chart_tags(tags, show):
-    hidden = st.session_state.setdefault('chart_hidden_tags', set())
-    for tag in tags:
-        st.session_state[_chart_tag_key(tag)] = show
+def _set_all_chart_items(kind, items, show):
+    hidden = st.session_state.setdefault(f'chart_hidden_{kind}s', set())
+    for item in items:
+        st.session_state[_chart_item_key(kind, item)] = show
         if show:
-            hidden.discard(tag)
+            hidden.discard(item)
         else:
-            hidden.add(tag)
+            hidden.add(item)
 
 
-def render_chart_tag_selector(tags, no_temperature_tags=()):
-    """One checkbox per tag to show or hide it in the temperature chart."""
-    if not tags:
+def render_chart_checkbox_selector(kind, title, items, notes=None, all_none_buttons=True):
+    """One checkbox per tag or antenna to show or hide it in the temperature chart.
+
+    kind is 'tag' or 'antenna'. Unchecked items are remembered in
+    st.session_state['chart_hidden_<kind>s']; new items start checked.
+    """
+    if not items:
         return
-    hidden = st.session_state.setdefault('chart_hidden_tags', set())
-    no_temperature_tags = set(no_temperature_tags or ())
-    st.markdown("**Tags to display in the chart**")
-    st.caption("Uncheck a tag to hide it from the chart. The table and CSV keep all records.")
-    all_col, none_col, _ = st.columns([0.12, 0.12, 0.76])
-    with all_col:
-        st.button("All", key="chart_tags_all", on_click=_set_all_chart_tags, args=(tuple(tags), True))
-    with none_col:
-        st.button("None", key="chart_tags_none", on_click=_set_all_chart_tags, args=(tuple(tags), False))
-    columns = st.columns(min(4, len(tags)))
-    for index, tag in enumerate(tags):
-        key = _chart_tag_key(tag)
-        # Keep each checkbox in step with the remembered choice; new tags start checked.
-        st.session_state[key] = tag not in hidden
-        label = f"{tag} (no temperature data)" if tag in no_temperature_tags else tag
+    hidden = st.session_state.setdefault(f'chart_hidden_{kind}s', set())
+    notes = notes or {}
+    st.markdown(f"**{title}**")
+    if all_none_buttons:
+        all_col, none_col, _ = st.columns([0.12, 0.12, 0.76])
+        with all_col:
+            st.button("All", key=f"chart_{kind}s_all", on_click=_set_all_chart_items, args=(kind, tuple(items), True))
+        with none_col:
+            st.button("None", key=f"chart_{kind}s_none", on_click=_set_all_chart_items, args=(kind, tuple(items), False))
+    columns = st.columns(min(4, len(items)) if all_none_buttons else 4)
+    for index, item in enumerate(items):
+        key = _chart_item_key(kind, item)
+        # Keep each checkbox in step with the remembered choice; new items start checked.
+        st.session_state[key] = item not in hidden
+        label = f"{item} ({notes[item]})" if item in notes else item
         with columns[index % len(columns)]:
-            st.checkbox(label, key=key, on_change=_on_chart_tag_toggle, args=(tag,))
+            st.checkbox(label, key=key, on_change=_on_chart_item_toggle, args=(kind, item))
+
+
+def render_chart_filters(antennas, tags, no_temperature_tags=()):
+    """Antenna and tag checkboxes above the temperature chart."""
+    if not antennas and not tags:
+        return
+    st.caption("Uncheck an antenna or a tag to hide it from the chart. The table and CSV keep all records.")
+    render_chart_checkbox_selector('antenna', "Antennas to display in the chart", antennas, all_none_buttons=False)
+    render_chart_checkbox_selector(
+        'tag', "Tags to display in the chart", tags,
+        notes={tag: "no temperature data" for tag in no_temperature_tags},
+    )
 
 
 def render_latest_read_now_panel():
@@ -2519,15 +2535,21 @@ with tabs[0]:
                         if invalid_count > 0:
                             st.warning(f"Filtered out {invalid_count} row(s) with invalid temperature data")
 
-                    # Tag checkboxes choose which tags the chart shows. The table and CSV keep every record.
+                    # Antenna and tag checkboxes choose what the chart shows. The table and CSV keep every record.
+                    chart_antennas = chart_tag_list(df_chart['Antenna'])
                     chart_tags = chart_tag_list(df_chart['Tag'])
-                    render_chart_tag_selector(
+                    render_chart_filters(
+                        chart_antennas,
                         chart_tags,
                         tags_without_temperature(df_chart['Tag'], df_chart['Temperature_C'])
                     )
+                    shown_antennas = visible_chart_tags(chart_antennas, st.session_state.get('chart_hidden_antennas'))
                     shown_tags = visible_chart_tags(chart_tags, st.session_state.get('chart_hidden_tags'))
-                    some_tags_hidden = len(shown_tags) < len(chart_tags)
-                    df_clean = df_clean[df_clean['Tag'].astype(str).isin(shown_tags)]
+                    some_tags_hidden = (len(shown_tags) < len(chart_tags)) or (len(shown_antennas) < len(chart_antennas))
+                    df_clean = df_clean[
+                        df_clean['Tag'].astype(str).isin(shown_tags) &
+                        df_clean['Antenna'].astype(str).isin(shown_antennas)
+                    ]
 
                     if not df_clean.empty:
                         fig = px.line(
@@ -2572,10 +2594,12 @@ with tabs[0]:
                         
                         st.plotly_chart(fig, use_container_width=True)
                     else:
-                        if chart_tags and not shown_tags:
+                        if chart_antennas and not shown_antennas:
+                            st.info("No antennas selected. Check ANT1 or ANT2 above to show readings in the chart.")
+                        elif chart_tags and not shown_tags:
                             st.info("No tags selected. Check at least one tag above to show it in the chart.")
                         elif some_tags_hidden:
-                            st.warning("The selected tags have no temperature data to chart (their readings show N/A).")
+                            st.warning("The selected antennas and tags have no temperature data to chart.")
                         else:
                             # All readings have N/A temperature
                             st.warning("No temperature data available for charting (all readings show N/A)")
@@ -3137,7 +3161,7 @@ with tabs[2]:
 
         **Display controls**
         - **Read Now** commands one immediate RFID read, appends any stored antenna results to the displayed graph/table, and highlights the latest ANT1 and ANT2 results in separate cards. A read normally finishes within a few seconds per antenna; if the reader retries, it can take up to about a minute.
-        - **Tags to display in the chart**: check or uncheck each tag to show or hide it in the chart. **All** and **None** select every tag at once. Your choice stays while Live View updates; newly seen tags start checked. The table and CSV always keep all records.
+        - **Antennas / Tags to display in the chart**: check or uncheck ANT1, ANT2 or each tag to show or hide it in the chart. **All** and **None** select every tag at once. Your choice stays while Live View updates; newly seen tags start checked. The table and CSV always keep all records.
         - **Download CSV** exports the currently displayed table.
         - **Clear Display** clears only the dashboard table and graph. It does not delete readings stored on the device.
         - **Clear Storage** permanently deletes stored readings from the device after password confirmation.
