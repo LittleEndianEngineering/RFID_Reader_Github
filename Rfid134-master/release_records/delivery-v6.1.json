@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "delivery_id": "v6.1",
+  "recorded_on": "2026-12-10",
+  "status": "prepared_for_customer_testing",
+  "customer_sent": "not_confirmed",
+  "customer_acceptance": "pending",
+  "previous_delivery_id": "v6",
+  "repository": "https://github.com/LittleEndianEngineering/RFID_Reader_Github",
+  "firmware": {
+    "version": "1.5",
+    "branch": "main_2Ant",
+    "commit": "dbf098dbd869d88fe63274aad421fdba6d7ed18a",
+    "git_path": "Rfid134-master/src/PCB/RFID_Reader_PCB1p0_Split_2Ant",
+    "git_tree": "2fa972b3259c8a983cec0191f1271cab57d428b0",
+    "hardware": [
+      "PCB v2",
+      "PCB v3"
+    ],
+    "deployment": "already_on_customer_boards",
+    "update_required": false
+  },
+  "dashboard": {
+    "version": "6.3.1",
+    "build_commit": "aa31c2bb998e1e7ae8a5ae38f5315e4f0206cda0",
+    "release_commit": "5f735535afbc75cc6a0b6c87bda4486fb699df0c",
+    "release_branch": "customer/final-deliverable-rfid-reader-2026-v6.1",
+    "ci_run": "https://github.com/LittleEndianEngineering/RFID_Reader_Github/actions/runs/48479922807",
+    "source_git_path": "Rfid134-master/dashboard/customer/src/rfid_dashboard_configure_lightsleep_multibutton_S3_live_2Ant.py",
+    "source_sha256": "62890996b57cf73a736d6dee75e7447fc29592e710a29f59dd6ac3f69d507dcd",
+    "metadata_git_path": "Rfid134-master/dashboard/customer/src/customer_protocol.py",
+    "build_trees": [
+      {
+        "git_path": "Rfid134-master/dashboard/customer/src",
+        "git_tree": "7e025c92a0d927e67b8127468992c7236fb98da0"
+      },
+      {
+        "git_path": "Rfid134-master/dashboard/customer/packaging",
+        "git_tree": "9507b69f4e3aac1d8beed659e058372f8135ca39"
+      }
+    ],
+    "artifact_snapshot": "dashboard/customer/releases/rfid-reader-2026-v6.1",
+    "snapshot_source": "source/rfid_dashboard_configure_lightsleep_multibutton_S3_live_2Ant.py",
+    "artifacts": {
+      "windows-x64": {
+        "file": "windows-x64/RFIDDashboard.exe",
+        "sha256": "0984e4cd18d94ef127e63d442a759f0ed5b64faf0de9f67c81238a9dd70f2c84",
+        "size_bytes": 98505223
+      },
+      "macos-arm64": {
+        "file": "macos-arm64/RFIDDashboard-macos-arm64.zip",
+        "sha256": "9fe7f236151b6ba4bb64637d4138aceb414d1fcf808b7498ca3ce04c4586ce9d",
+        "size_bytes": 93223997
+      },
+      "macos-x64": {
+        "file": "macos-x64/RFIDDashboard-macos-x64.zip",
+        "sha256": "bc16aa4da7d189229208deef975d443f33bd5ae0a2160361b511500026d6c604",
+        "size_bytes": 99326641
+      },
+      "linux-x64": {
+        "file": "linux-x64/RFIDDashboard-linux-x64.tar.gz",
+        "sha256": "67adc3066d6f12364e0bcdeea34f44b98798302f6778096f91f76e5b00fea8e1",
+        "size_bytes": 132730695
+      }
+    }
+  },
+  "mobile": {
+    "included": false,
+    "customer_version": null,
+    "status": "future_development_only"
+  },
+  "customer_package": {
+    "file": "dashboard/deliverables/deliverable v6.1/rfid_deliverable_v6.1.zip",
+    "size_bytes": 422636774,
+    "sha256": "a1bee56303214068f5fde8ecb2c9f79d9bdcd940e8f5635810f563bc5c349390",
+    "entries": [
+      {
+        "file": "README.md",
+        "size_bytes": 1427,
+        "sha256": "8fbed3119675c74684228d60b639afa24a4038a71bc89064c2d798eed58056fb"
+      },
+      {
+        "file": "RFIDDashboard-linux-x64.tar.gz",
+        "size_bytes": 132730695,
+        "sha256": "67adc3066d6f12364e0bcdeea34f44b98798302f6778096f91f76e5b00fea8e1"
+      },
+      {
+        "file": "RFIDDashboard-macos-arm64.zip",
+        "size_bytes": 93223997,
+        "sha256": "9fe7f236151b6ba4bb64637d4138aceb414d1fcf808b7498ca3ce04c4586ce9d"
+      },
+      {
+        "file": "RFIDDashboard-macos-x64.zip",
+        "size_bytes": 99326641,
+        "sha256": "bc16aa4da7d189229208deef975d443f33bd5ae0a2160361b511500026d6c604"
+      },
+      {
+        "file": "RFIDDashboard.exe",
+        "size_bytes": 98505223,
+        "sha256": "0984e4cd18d94ef127e63d442a759f0ed5b64faf0de9f67c81238a9dd70f2c84"
+      },
+      {
+        "file": "rfid_dashboard_configure_lightsleep_multibutton_S3_live_2Ant.py",
+        "size_bytes": 166531,
+        "sha256": "62890996b57cf73a736d6dee75e7447fc29592e710a29f59dd6ac3f69d507dcd"
+      }
+    ],
+    "contents": "Four native application packages, one dashboard .py reference, short README"
+  },
+  "compatibility": {
+    "usb_dashboard": "source_contract_and_software_checks_passed_physical_acceptance_pending",
+    "individual_antenna_controls": "disabled_delivered_firmware_lacks_readant",
+    "experimental_firmware": "not_part_of_delivery_not_approved_for_customer_update",
+    "mobile_ble": "excluded_no_customer_compatibility_claim"
+  },
+  "validation": {
+    "automated_native_tests": "passed",
+    "macos_finder_launch": "passed",
+    "windows_explorer_launch": "pending",
+    "linux_file_manager_launch": "pending",
+    "physical_pcb_v2_v3_usb_acceptance": "pending"
+  },
+  "changes": [
+    "Chart checkboxes, one per line, to show or hide each antenna (ANT1/ANT2) and each tag, with All/None together at the top of the tag list; table and CSV keep all records",
+    "User Guide: correct version, Mac/Linux instructions, Linux serial access, read duration note",
+    "Serial/read/configuration behavior unchanged from 6.2.1; no firmware or mobile changes"
+  ],
+  "proposed_annotated_tags": [
+    {
+      "name": "dashboard/v6.3.1",
+      "commit": "aa31c2bb998e1e7ae8a5ae38f5315e4f0206cda0"
+    },
+    {
+      "name": "delivery/v6.1",
+      "commit": "5f735535afbc75cc6a0b6c87bda4486fb699df0c"
+    }
+  ],
+  "tags_created_by_setup": false,
+  "record_policy": "Immutable identity. Add new delivery records and separate dated feedback/acceptance evidence."
+}

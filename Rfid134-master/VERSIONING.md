@@ -5,8 +5,8 @@
 | Track | Identity | Status |
 |---|---|---|
 | Firmware on customer PCB v2/v3 | 1.5, `main_2Ant`, `dbf098dbd869d88fe63274aad421fdba6d7ed18a` | Customer-delivered baseline |
-| Customer dashboard | 6.2.1, built from `4f1f01e22cb9411a7b76aa0c45fdf358053cc1a1` | Packaged; physical/customer acceptance pending |
-| Customer release tree | `customer/final-deliverable-rfid-reader-2026`, `0f6ea3f93c688f446b8462d2d49f5758fea09410` | Contains unchanged delivered firmware and dashboard packages |
+| Customer dashboard | 6.3.1, built from `aa31c2b` (CI run 48479922807); previous 6.2.1 from `4f1f01e` | 6.3.1 packaged as delivery v6.1; physical/customer acceptance pending |
+| Customer release tree | v6.1: `customer/final-deliverable-rfid-reader-2026-v6.1`, `5f73553`; v6: `customer/final-deliverable-rfid-reader-2026`, `0f6ea3f` | Contain unchanged delivered firmware and dashboard packages |
 | Local firmware + original dashboard + mobile | Dirty working tree based on `c17d36c188ca3f82e28b5284dc7ca61641cfb6da` | Experimental; compatibility testing required |
 
 The local firmware still carries the same 1.5 header as delivered firmware, but its
@@ -34,7 +34,7 @@ A delivery ID identifies the complete combination sent to a customer:
 | Delivery | Firmware | Dashboard | Mobile |
 |---|---|---|---|
 | v6, prepared now | 1.5 / `dbf098d` | 6.2.1 | Excluded |
-| v6.1, example dashboard correction | Unchanged | 6.2.2 | Excluded |
+| v6.1, prepared 2026-12-10 | Unchanged 1.5 / `dbf098d` | 6.3.1 (chart antenna/tag checkboxes, User Guide update) | Excluded |
 | Future mobile pilot | Explicit tested firmware commit | Explicit tested dashboard version | Explicit pilot version/build |
 
 Never overwrite an already sent ZIP, executable, source snapshot, release tag or
