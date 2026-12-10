@@ -1,5 +1,22 @@
 # Customer dashboard release notes
 
+## 6.3.0 — Chart tag selection (in development, not yet released)
+
+Target: unchanged delivered firmware **1.5 / `main_2Ant` /
+`dbf098dbd869d88fe63274aad421fdba6d7ed18a`**, PCB v2/v3. No firmware update needed.
+
+- Add a **Tags to display in the chart** checkbox list with **All** / **None**. Choices
+  persist across reruns and Live View updates; new tags start checked; tags with no
+  temperature are labelled. The table and CSV keep all records. The temperature axis
+  fits the visible tags.
+- User Guide: correct the version (was shown as 6.2.0), cover Mac and Linux apps and
+  Linux serial ports, note that a retried read can take up to about a minute, and
+  remove developer-only log names from Troubleshooting.
+- Header caption reads the version from `customer_protocol.VERSION`.
+
+Serial/read/configuration behavior is unchanged from 6.2.1. Packages are not built yet;
+the frozen 6.2.1 release under `releases/rfid-reader-2026/` is unchanged.
+
 ## 6.2.1 — Final deliverable for RFID Reader 2026
 
 Target: delivered firmware **1.5 / `main_2Ant` /

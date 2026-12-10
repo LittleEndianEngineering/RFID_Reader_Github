@@ -1,6 +1,6 @@
 # Final deliverable for RFID Reader 2026
 
-Customer dashboard **6.2.1** targets the firmware already delivered on **PCB v2 and PCB v3**:
+Customer dashboard **6.3.0** (in development; the delivered release is 6.2.1) targets the firmware already delivered on **PCB v2 and PCB v3**:
 
 - Firmware header version: **1.5**, July 2026.
 - Firmware branch: **`main_2Ant`**.
