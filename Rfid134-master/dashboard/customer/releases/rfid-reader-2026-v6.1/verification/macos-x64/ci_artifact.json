@@ -1,0 +1,19 @@
+{
+  "id": 16370970086,
+  "name": "RFIDReader2026-macos-x64",
+  "size_in_bytes": 97943921,
+  "url": "https://api.github.com/repos/LittleEndianEngineering/RFID_Reader_Github/actions/artifacts/16370970086",
+  "archive_download_url": "https://api.github.com/repos/LittleEndianEngineering/RFID_Reader_Github/actions/artifacts/16370970086/zip",
+  "expired": false,
+  "created_at": "2026-12-10T05:33:16Z",
+  "expires_at": "2027-01-09T05:33:03Z",
+  "updated_at": "2026-12-10T05:33:16Z",
+  "digest": "sha256:49e344bcf0f3c7e736767c19044a0848c36206dbf3082bc68f2f7789c49d628e",
+  "workflow_run": {
+    "id": 48479922807,
+    "repository_id": 1090665695,
+    "head_repository_id": 1090665695,
+    "head_branch": "customer/final-deliverable-rfid-reader-2026-v6.1",
+    "head_sha": "aa31c2bb998e1e7ae8a5ae38f5315e4f0206cda0"
+  }
+}

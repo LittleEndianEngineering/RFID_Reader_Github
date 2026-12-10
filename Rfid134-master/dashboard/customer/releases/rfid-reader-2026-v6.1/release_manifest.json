@@ -1,0 +1,46 @@
+{
+  "release_name": "Final deliverable for RFID Reader 2026",
+  "dashboard_version": "6.3.1",
+  "firmware": {
+    "version": "1.5",
+    "branch": "main_2Ant",
+    "commit": "dbf098dbd869d88fe63274aad421fdba6d7ed18a",
+    "repository": "https://github.com/LittleEndianEngineering/RFID_Reader_Github",
+    "hardware": [
+      "PCB v2",
+      "PCB v3"
+    ]
+  },
+  "source_commit": "aa31c2bb998e1e7ae8a5ae38f5315e4f0206cda0",
+  "dashboard_source": "source/rfid_dashboard_configure_lightsleep_multibutton_S3_live_2Ant.py",
+  "dashboard_source_sha256": "62890996b57cf73a736d6dee75e7447fc29592e710a29f59dd6ac3f69d507dcd",
+  "platforms": {
+    "windows-x64": {
+      "file": "windows-x64/RFIDDashboard.exe",
+      "sha256": "0984e4cd18d94ef127e63d442a759f0ed5b64faf0de9f67c81238a9dd70f2c84",
+      "size_bytes": 98505223
+    },
+    "macos-arm64": {
+      "file": "macos-arm64/RFIDDashboard-macos-arm64.zip",
+      "sha256": "9fe7f236151b6ba4bb64637d4138aceb414d1fcf808b7498ca3ce04c4586ce9d",
+      "size_bytes": 93223997
+    },
+    "macos-x64": {
+      "file": "macos-x64/RFIDDashboard-macos-x64.zip",
+      "sha256": "bc16aa4da7d189229208deef975d443f33bd5ae0a2160361b511500026d6c604",
+      "size_bytes": 99326641
+    },
+    "linux-x64": {
+      "file": "linux-x64/RFIDDashboard-linux-x64.tar.gz",
+      "sha256": "67adc3066d6f12364e0bcdeea34f44b98798302f6778096f91f76e5b00fea8e1",
+      "size_bytes": 132730695
+    }
+  },
+  "validation": {
+    "automated_native_tests": "passed",
+    "macos_finder_launch": "passed",
+    "windows_explorer_launch": "pending",
+    "linux_file_manager_launch": "pending",
+    "physical_pcb_v2_v3_usb_acceptance": "pending"
+  }
+}
