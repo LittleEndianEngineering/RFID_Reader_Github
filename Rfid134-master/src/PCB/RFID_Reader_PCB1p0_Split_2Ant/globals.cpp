@@ -56,7 +56,6 @@ bool longPressDetected = false;
 unsigned long longPressMs = 5000; // Configurable long press duration (default 5 seconds)
 const unsigned long LONG_PRESS_FEEDBACK_MS = 1000; // Start feedback at 1 second
 bool longPressFeedbackStarted = false;
-unsigned long suppressButtonReadUntilMs = 0;
 
 // Store last tag read (for button logic)
 Rfid134Reading lastTag;
@@ -177,15 +176,18 @@ bool isSocBelowThreshold() {
 }
 
 bool dashboardAccessAllowed() {
-  return dashboardModeActive || deviceConnected || lowSocUsbRecoveryWindowActive();
+  return dashboardModeActive || lowSocUsbRecoveryWindowActive();
 }
 
 bool rfidReadsAllowed() {
   return !idleModeActive;
 }
 
+// 1.5.1: the USB recovery window opens for every Idle Mode reason (low SoC and
+// RTC failure), not only low SoC. Names and status text are kept for Dashboard
+// and config compatibility.
 bool lowSocUsbRecoveryWindowActive() {
-  if (!idleModeActive || latestIdleReason != IDLE_SOC_LOW || lowSocUsbRecoveryWindowMs == 0) {
+  if (!idleModeActive || latestIdleReason == IDLE_NONE || lowSocUsbRecoveryWindowMs == 0) {
     return false;
   }
   if (lowSocRecoveryWindowStartMs == 0) {
@@ -218,9 +220,13 @@ void evaluateIdleState() {
     latestIdleReason = IDLE_NONE;
   }
 
-  if (idleModeActive && latestIdleReason == IDLE_SOC_LOW &&
-      (!previousIdleModeActive || previousIdleReason != IDLE_SOC_LOW)) {
+  // Start the USB recovery window when Idle Mode starts or its reason changes.
+  if (idleModeActive && latestIdleReason != IDLE_NONE &&
+      (!previousIdleModeActive || previousIdleReason != latestIdleReason)) {
     lowSocRecoveryWindowStartMs = millis();
+    if (lowSocRecoveryWindowStartMs == 0) {
+      lowSocRecoveryWindowStartMs = 1;  // 0 means "not started"
+    }
   }
 }
 

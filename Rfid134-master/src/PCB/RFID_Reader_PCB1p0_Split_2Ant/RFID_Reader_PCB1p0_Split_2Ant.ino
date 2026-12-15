@@ -6,7 +6,7 @@
  * Copyright (c) 2025 Establishment Labs
  * Developed by Little Endian Engineering
  *
- * Version: 1.6.0-dev.1 (development; NOT the customer build. Customer PCB v2/v3 = 1.5 / tag firmware/v1.5)
+ * Version: 1.5.1 (Light Sleep + Multi-Button + BLE + Idle Mode USB Service Access)
  * Date: July 2026
  *
  * Includes Dashboard Mode service access, configurable low-SoC idle entry,
@@ -220,6 +220,9 @@ void loop() {
       // Immediately respond to any command to prevent sleep during processing
       Serial.println("CMD_RECEIVED");
       Serial.flush();
+
+      // 1.5.1: keep the Dashboard connected after the Idle Mode USB window ends.
+      maybeEnableDashboardModeFromUsbWindow(command);
       
       // Process command using the same handler as the main Serial section
       // This ensures consistent behavior whether Dashboard Mode is active or not
@@ -433,6 +436,7 @@ void loop() {
 
   // --- Determine if periodic read is due (fallback when awake for a while) ---
   unsigned long nowMs = millis();
+  bool periodicDue = (nowMs - lastPeriodicRead) >= periodicIntervalMs;
   
   // Periodic activity checkpoint for awake-loop housekeeping.
   static unsigned long lastDebugTime = 0;
@@ -457,8 +461,6 @@ void loop() {
   updateLEDStatus();
 
   // --- Periodic automatic reading (fallback path) ---
-  nowMs = millis();
-  bool periodicDue = (nowMs - lastPeriodicRead) >= periodicIntervalMs;
   if (periodicDue) {
     // Skip periodic reads when Dashboard Mode is active to maintain responsiveness
     if (dashboardAccessAllowed()) {

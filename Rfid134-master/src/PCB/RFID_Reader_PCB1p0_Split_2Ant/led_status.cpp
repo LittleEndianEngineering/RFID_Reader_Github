@@ -7,6 +7,13 @@ static const unsigned long RECOVERY_HEARTBEAT_PULSE_MS = 300;
 static const unsigned long RECOVERY_HEARTBEAT_GAP_MS = 250;
 static uint8_t recoveryHeartbeatStep = 0;
 
+// Two-pulse pattern in Idle Mode:
+//  - USB recovery window (Dashboard Mode off): yellow, yellow (unchanged from 1.5)
+//  - Dashboard Mode on (1.5.1): yellow, red, so a long press is visibly confirmed
+static bool idleTwoPulsePattern() {
+  return currentLEDStatus == "idle" && (dashboardModeActive || lowSocUsbRecoveryWindowActive());
+}
+
 void setLEDColor(int red, int green, int blue) {
   VERBOSE_PRINTF("[LEDDBG] COLOR t=%lu R=%d G=%d B=%d\n", millis(), red, green, blue);
   digitalWrite(LED_RED_PIN, red);
@@ -43,7 +50,7 @@ bool getLEDHeartbeatNextEventMs(unsigned long& waitMs) {
     return false;
   }
 
-  bool recoveryPattern = (currentLEDStatus == "idle" && lowSocUsbRecoveryWindowActive());
+  bool recoveryPattern = idleTwoPulsePattern();
   unsigned long targetMs = ledHeartbeatOn ? ledHeartbeatOnMs : ledHeartbeatIntervalMs;
   if (recoveryPattern) {
     if (recoveryHeartbeatStep == 0 || recoveryHeartbeatStep == 2) {
@@ -111,7 +118,7 @@ void updateLEDStatus() {
     unsigned long waitMs = 0;
     if (getLEDHeartbeatNextEventMs(waitMs) && waitMs == 0) {
       ledHeartbeatPhaseStartTime = now;
-      bool recoveryPattern = (currentLEDStatus == "idle" && lowSocUsbRecoveryWindowActive());
+      bool recoveryPattern = idleTwoPulsePattern();
       if (recoveryPattern) {
         recoveryHeartbeatStep = (recoveryHeartbeatStep + 1) % 4;
         ledHeartbeatOn = (recoveryHeartbeatStep == 0 || recoveryHeartbeatStep == 2);
@@ -120,7 +127,11 @@ void updateLEDStatus() {
         ledHeartbeatOn = !ledHeartbeatOn;
       }
       if (ledHeartbeatOn) {
-        setLEDColorForStatus(currentLEDStatus);
+        if (recoveryPattern && dashboardModeActive && recoveryHeartbeatStep == 2) {
+          setLEDColor(1, 0, 0);  // Red second pulse: Dashboard Mode on during Idle Mode
+        } else {
+          setLEDColorForStatus(currentLEDStatus);
+        }
       } else {
         setLEDColor(0, 0, 0);
       }
