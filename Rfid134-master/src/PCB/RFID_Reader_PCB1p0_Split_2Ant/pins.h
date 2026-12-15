@@ -19,4 +19,4 @@
 #define LED_BLUE_PIN 4       // Blue anode pin
 
 // SoC Reading
-#define SOC_PIN 7
+#define SOC_PIN 2            // Battery voltage divider (ADC1_CH1)

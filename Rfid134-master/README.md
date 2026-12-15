@@ -86,7 +86,7 @@ Complete RFID reader system for medical implant temperature monitoring, featurin
 - Push button (GPIO 37) for manual reads and Dashboard Mode
 - RGB LED (GPIO 5 = Red, GPIO 6 = Green, GPIO 4 = Blue) for status indication
 - RFID power control (GPIO 42)
-- Battery SoC ADC input (GPIO 7)
+- Battery SoC ADC input (GPIO 2)
 
 ---
 
