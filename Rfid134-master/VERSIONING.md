@@ -4,7 +4,9 @@
 
 | Track | Identity | Status |
 |---|---|---|
-| Firmware on customer PCB v2/v3 | 1.5, `main_2Ant`, `dbf098dbd869d88fe63274aad421fdba6d7ed18a` | Customer-delivered baseline |
+| Delivered firmware (PCB v3) | 1.5.1, `main_2Ant`, `72a28897c712071d1d4ca3d0d6bcc736c1e45d53`, tag `firmware/v1.5.1` | Delivered firmware line; record `release_records/firmware-1.5.1.json` |
+| Previous firmware | 1.5, `dbf098dbd869d88fe63274aad421fdba6d7ed18a`, tag `firmware/v1.5` | Replaced by 1.5.1 |
+| Mobile app firmware | 1.6.0-dev, `main_2Ant_mobile_app` | Development; not delivered |
 | Customer dashboard | 6.3.1, built from `aa31c2b` (CI run 48479922807); previous 6.2.1 from `4f1f01e` | 6.3.1 packaged as delivery v6.1; physical/customer acceptance pending |
 | Customer release tree | v6.1: `customer/final-deliverable-rfid-reader-2026-v6.1`, `5f73553`; v6: `customer/final-deliverable-rfid-reader-2026`, `0f6ea3f` | Contain unchanged delivered firmware and dashboard packages |
 | Local firmware + original dashboard + mobile | Dirty working tree based on `c17d36c188ca3f82e28b5284dc7ca61641cfb6da` | Experimental; compatibility testing required |
@@ -66,6 +68,7 @@ Use annotated tags, with immutable targets:
 | Tag | Target commit |
 |---|---|
 | `firmware/v1.5` | `dbf098dbd869d88fe63274aad421fdba6d7ed18a` |
+| `firmware/v1.5.1` | `72a28897c712071d1d4ca3d0d6bcc736c1e45d53` |
 | `dashboard/v6.2.1` | `4f1f01e22cb9411a7b76aa0c45fdf358053cc1a1` |
 | `delivery/v6` | `0f6ea3f93c688f446b8462d2d49f5758fea09410` |
 
@@ -88,6 +91,8 @@ applications, the long-named reference `.py`, and a short README.
 
 - `delivery-v6.json`: exact firmware, dashboard source/build, platform hashes,
   customer ZIP hash and acceptance state. This is the frozen v6 identity.
+- `firmware-1.5.1.json`: firmware 1.5.1 identity (commit, source tree, build
+  hash), its changes from 1.5 and its Dashboard 6.3.1 compatibility.
 - `development-2026-11-17.json`: hashes identifying the local experimental firmware,
   original dashboard and selected mobile sources. It is an observation, not a
   backup, release or compatibility certification. The uncommitted files must still

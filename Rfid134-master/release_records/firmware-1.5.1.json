@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "component": "firmware",
+  "version": "1.5.1",
+  "recorded_on": "2026-12-15",
+  "status": "delivered_firmware_line",
+  "repository": "https://github.com/LittleEndianEngineering/RFID_Reader_Github",
+  "tag": "firmware/v1.5.1",
+  "branch": "main_2Ant",
+  "commit": "72a28897c712071d1d4ca3d0d6bcc736c1e45d53",
+  "git_path": "Rfid134-master/src/PCB/RFID_Reader_PCB1p0_Split_2Ant",
+  "git_tree": "a7b3b4e38124784df971ed028a0610faa775491a",
+  "hardware": [
+    "PCB v3"
+  ],
+  "previous": {
+    "version": "1.5",
+    "tag": "firmware/v1.5",
+    "commit": "dbf098dbd869d88fe63274aad421fdba6d7ed18a",
+    "git_tree": "2fa972b3259c8a983cec0191f1271cab57d428b0"
+  },
+  "changes": [
+    "Idle Mode USB recovery window opens for every Idle Mode reason, including an RTC failure.",
+    "The first USB command received during the window turns Dashboard Mode on and saves it.",
+    "LED: in Idle Mode with Dashboard Mode on, the double blink is yellow, then red.",
+    "SOC_PIN set to GPIO2 to match the battery voltage divider on PCB v3."
+  ],
+  "compatibility": {
+    "dashboard": "6.3.1 (delivery v6.1), no change required",
+    "usb_commands": "unchanged from 1.5",
+    "configuration_and_flash_layout": "unchanged from 1.5"
+  },
+  "build": {
+    "tool": "arduino-cli 1.5.1",
+    "core": "esp32:esp32 3.3.8",
+    "fqbn": "esp32:esp32:esp32s3",
+    "sketch_bytes": 1287177,
+    "program_storage_percent": 98,
+    "app_bin": "RFID_Reader_PCB1p0_Split_2Ant.ino.bin",
+    "app_bin_sha256": "c9e93fa5adf1041da774a6f6234bec711791934be18a9352ee05e02049fb1565",
+    "app_bin_size_bytes": 1287424,
+    "note": "Built from git archive of the commit. Rebuilding with another toolchain can change the binary bytes; the commit and git_tree identify the release."
+  },
+  "validation": {
+    "compile": "passed",
+    "physical_pcb_v3_test": "not_recorded_in_repository"
+  },
+  "deployment": "not_recorded_in_repository"
+}
